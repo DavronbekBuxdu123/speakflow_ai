@@ -1,26 +1,212 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --font-inter: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sf-bg: #060d1f;
+  --sf-bg-elevated: #0b1630;
+  --sf-surface: rgba(15, 29, 59, 0.78);
+  --sf-surface-strong: #112246;
+  --sf-border: rgba(96, 165, 250, 0.22);
+  --sf-border-strong: rgba(56, 189, 248, 0.42);
+  --sf-text: #f1f5f9;
+  --sf-text-muted: #9fb2cc;
+  --sf-accent: #3b82f6;
+  --sf-accent-bright: #38bdf8;
+  --sf-scrollbar-track: #081228;
+  --sf-scrollbar-thumb: #2b467a;
+  accent-color: #38bdf8;
+  scrollbar-color: var(--sf-scrollbar-thumb) var(--sf-scrollbar-track);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background-color: var(--sf-bg);
+  color: var(--sf-text);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-image:
+    radial-gradient(60% 45% at 50% -10%, rgba(37, 99, 235, 0.26) 0%, rgba(6, 13, 31, 0) 70%),
+    radial-gradient(40% 35% at 88% 15%, rgba(14, 165, 233, 0.14) 0%, rgba(6, 13, 31, 0) 65%),
+    radial-gradient(45% 40% at 10% 85%, rgba(30, 64, 175, 0.18) 0%, rgba(6, 13, 31, 0) 70%);
+  background-attachment: fixed;
+}
+
+/* Custom sleek scrollbar with legacy WebKit fallback per Modern Web Guidance */
+.sf-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sf-scrollbar-thumb) var(--sf-scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .sf-scroll {
+    scrollbar-width: auto;
+  }
+  .sf-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .sf-scroll::-webkit-scrollbar-thumb {
+    background: var(--sf-scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  .sf-scroll::-webkit-scrollbar-track {
+    background: var(--sf-scrollbar-track);
+  }
+}
+
+/* Native <dialog> scroll containment and backdrop styling */
+dialog:modal {
+  overscroll-behavior: contain;
+  background: transparent;
+  border: none;
+  padding: 0;
+  max-width: min(94vw, 680px);
+  max-height: 90dvh;
+  color: var(--sf-text);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(3, 8, 22, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+/* Subtle entry animation for dialogs */
+dialog[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog {
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out,
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      transform: scale(0.97) translateY(8px);
+    }
+  }
+}
+
+/* Signature SpeakFlow Voice Orb Keyframes — compositor-only (transform & opacity) */
+@keyframes orb-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.045);
+    opacity: 1;
+  }
+}
+
+@keyframes orb-ring-expand {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes orb-think-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orb-speak-pulse {
+  0%, 100% {
+    transform: scale(0.98);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.orb-anim-idle {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: orb-breathe 4.4s ease-in-out infinite;
+  }
+}
+
+.orb-anim-ring {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: orb-ring-expand 2.1s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  }
+}
+
+.orb-anim-ring-delayed {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: orb-ring-expand 2.1s cubic-bezier(0.22, 0.61, 0.36, 1) 0.75s infinite;
+  }
+}
+
+.orb-anim-spin {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: orb-think-spin 2.4s linear infinite;
+  }
+}
+
+.orb-anim-speak {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: orb-speak-pulse 1.15s ease-in-out infinite;
+  }
+}
+
+/* Disable orb loops cleanly when user pauses visual motion */
+[data-reduce-motion="true"] .orb-anim-idle,
+[data-reduce-motion="true"] .orb-anim-ring,
+[data-reduce-motion="true"] .orb-anim-ring-delayed,
+[data-reduce-motion="true"] .orb-anim-spin,
+[data-reduce-motion="true"] .orb-anim-speak {
+  animation: none !important;
+}
+
+/* Compact voice waveform bars for speaking state */
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sf-eq-bar {
+  transform-origin: center;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: eq-bar 0.9s ease-in-out infinite;
+  }
+}
+
+[data-reduce-motion="true"] .sf-eq-bar {
+  animation: none !important;
+}
+
+/* Better range sliders matching our palette */
+input[type="range"] {
+  accent-color: #38bdf8;
 }
